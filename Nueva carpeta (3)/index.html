@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuego Cerebral</title>
+  <style>
+    :root {
+      --bg: #e5e7eb;
+      --bg-soft: #e0f2fe;
+      --card: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --text: #111827;
+      --muted: #6b7280;
+      --error: #ef4444;
+      --success: #16a34a;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, var(--bg-soft) 0, transparent 55%),
+        linear-gradient(180deg, #f9fafb, var(--bg));
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 0;
+    }
+    .app {
+      width: min(1200px, 100%);
+      margin: 20px;
+      min-height: calc(100vh - 40px);
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 24px;
+      box-shadow:
+        0 22px 45px rgba(15, 23, 42, 0.18),
+        0 0 0 1px rgba(148, 163, 184, 0.35);
+      padding: 20px 20px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (max-width: 640px) {
+      .app {
+        margin: 8px;
+        padding: 14px 12px 16px;
+      }
+    }
+
+    .app-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 800px) {
+      .app-header {
+        grid-template-columns: 1fr;
+        align-items: flex-start;
+      }
+    }
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge span {
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .bank-select-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .bank-select-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    #bankSelect {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: #f9fafb;
+      font-size: 12px;
+      max-width: 260px;
+    }
+    .small-link-btn {
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 999px;
+    }
+    .small-link-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .auth-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .auth-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .auth-status {
+      font-size: 11px;
+    }
+    .auth-controls {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .auth-input {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      font-size: 11px;
+      min-width: 150px;
+      background: #f9fafb;
+    }
+    .auth-actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .progress-wrap {
+      margin-bottom: 10px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .bar {
+      width: 100%;
+      background: #e5e7eb;
+      border-radius: 999px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #22c55e, var(--accent));
+      transition: width 0.25s ease-out;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      display: flex;
+      flex-direction: column;
+      min-height: 70vh;
+    }
+    .question-index {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .question-text {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .question-text {
+        font-size: 20px;
+      }
+    }
+    .meta {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 8px;
+    }
+    .option {
+      width: 100%;
+      border-radius: 999px;
+      padding: 13px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      background: #f9fafb;
+      color: var(--text);
+      font-size: 16px;
+      text-align: left;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s, border-color 0.1s, background 0.1s;
+    }
+    .option-label {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .option-text {
+      flex: 1;
+    }
+    .option:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.1);
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    .option.selected {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    .option.correct {
+      border-color: var(--success);
+      background: #ecfdf3;
+    }
+    .option.wrong {
+      border-color: var(--error);
+      background: #fef2f2;
+    }
+    .feedback {
+      min-height: 22px;
+      font-size: 13px;
+      margin-top: 4px;
+      color: var(--muted);
+    }
+    .feedback.correct {
+      color: var(--success);
+    }
+    .feedback.wrong {
+      color: var(--error);
+    }
+    .explanation {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    .bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .score {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .score strong {
+      color: var(--text);
+    }
+
+    .bank-info {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      text-align: right;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #f9fafb;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.4);
+      transition: transform 0.1s, box-shadow 0.1s, opacity 0.1s;
+      white-space: nowrap;
+    }
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+    }
+    .btn.secondary {
+      background: transparent;
+      color: var(--muted);
+      box-shadow: none;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+    }
+    .btn.danger {
+      background: #ef4444;
+      box-shadow: 0 10px 22px rgba(239, 68, 68, 0.45);
+      color: #fef2f2;
+    }
+    .btn[disabled] {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+    }
+    .btn.small {
+      padding: 5px 11px;
+      font-size: 11px;
+      box-shadow: none;
+    }
+
+    .result-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .result-text {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    details.import-panel {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    details.import-panel summary {
+      cursor: pointer;
+      list-style: none;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    details.import-panel summary::-webkit-details-marker {
+      display: none;
+    }
+    .import-body {
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 8px;
+      background: #f9fafb;
+    }
+    .import-body textarea {
+      width: 100%;
+      min-height: 120px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 6px;
+      resize: vertical;
+    }
+    .import-actions {
+      margin-top: 6px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stats-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .stats-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .stats-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .stats-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .stats-section {
+      margin-top: 4px;
+    }
+    .stats-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .stats-calendar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+      gap: 4px;
+    }
+    .stats-day {
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 11px;
+      min-height: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .stats-day.has-data {
+      background: rgba(37, 99, 235, 0.05);
+      border-color: rgba(37, 99, 235, 0.4);
+    }
+    .stats-day-count {
+      font-weight: 600;
+    }
+    .stats-day-label {
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .stats-hint {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stats-bank-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+    .stats-bank-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+    .stats-bank-name {
+      font-weight: 500;
+    }
+    .stats-bank-data {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+    .stats-question-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stats-q-text {
+      font-weight: 500;
+    }
+    .stats-q-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stats-empty {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .question-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-width: 520px;
+    }
+    .qnav-item {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #f9fafb;
+      color: #4b5563;
+    }
+    .qnav-item.current {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+    .qnav-item.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+    .qnav-item.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    .focus-meta {
+      display: none;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      margin-bottom: 10px;
+      gap: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+    .focus-meta-bank {
+      font-weight: 600;
+    }
+    .focus-meta-count {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    body.focus-mode {
+      background: #e0f2fe;
+    }
+    body.focus-mode .app {
+      width: 100%;
+      margin: 0;
+      min-height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+      background: #f9fafb;
+      padding: 24px 6vw 26px;
+    }
+    body.focus-mode .card {
+      min-height: calc(100vh - 120px);
+      background: #ffffff;
+      border-color: #d1d5db;
+    }
+    body.focus-mode .app-header {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    body.focus-mode .progress-wrap {
+      margin-top: 6px;
+    }
+    body.focus-mode .focus-meta {
+      display: flex;
+      color: #111827;
+    }
+    body.focus-mode .question-index {
+      display: none;
+    }
+    body.focus-mode .question-text {
+      font-size: 34px;
+      line-height: 1.6;
+      margin-top: 8px;
+      margin-bottom: 24px;
+    }
+    body.focus-mode .meta {
+      display: none;
+    }
+    body.focus-mode .options {
+      gap: 14px;
+    }
+    body.focus-mode .option {
+      font-size: 22px;
+      padding: 18px 24px;
+    }
+    body.focus-mode .option-label {
+      font-size: 16px;
+    }
+    body.focus-mode .feedback,
+    body.focus-mode .explanation {
+      font-size: 18px;
+    }
+    body.focus-mode .bank-select-wrap,
+    body.focus-mode .import-panel,
+    body.focus-mode .bank-info,
+    body.focus-mode .auth-top-row,
+    body.focus-mode #statsBtn,
+    body.focus-mode .score,
+    body.focus-mode .question-nav,
+    body.focus-mode #editBtn,
+    body.focus-mode #explainBtn,
+    body.focus-mode #deleteBtn {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="app-header">
+      <div class="title-wrap">
+        <div class="title">Fuego Cerebral</div>
+        <div class="badge">
+          Modo test
+          <span id="currentBankLabel">· CE – Constitución</span>
+        </div>
+      </div>
+
+      <div class="bank-select-wrap">
+        <div class="bank-select-row">
+          <span>Banco de preguntas</span>
+          <select id="bankSelect">
+            <optgroup label="CE">
+              <option value="ce" selected>CE · Constitución Española</option>
+            </optgroup>
+            <optgroup label="MICRAS · Tomo I">
+              <option value="mic_t1_01">01 · Química del fuego</option>
+              <option value="mic_t1_02">02 · Agentes extintores y mecanismos de extinción</option>
+              <option value="mic_t1_03">03 · Instalaciones contra incendios</option>
+              <option value="mic_t1_04">04 · EPIS</option>
+              <option value="mic_t1_05">05 · Incendios forestales</option>
+              <option value="mic_t1_06">06 · Mercancías peligrosas (MMPP)</option>
+              <option value="mic_t1_07">07 · Incendios, explosiones y ventilación</option>
+              <option value="mic_t1_08">08 · Materiales</option>
+              <option value="mic_t1_09">09 · Excarcelación</option>
+              <option value="mic_t1_10">10 · Hidráulica y bombas</option>
+            </optgroup>
+            <optgroup label="MICRAS · Tomo II">
+              <option value="mic_t2_01">01 · Vehículos</option>
+              <option value="mic_t2_02">02 · Edificación</option>
+              <option value="mic_t2_03">03 · Acción del fuego en la edificación</option>
+              <option value="mic_t2_04">04 · Apuntalamientos</option>
+              <option value="mic_t2_05">05 · Ascensores</option>
+              <option value="mic_t2_06">06 · Electricidad</option>
+              <option value="mic_t2_07">07 · Gas, Agua, Saneamiento, Calefacción</option>
+              <option value="mic_t2_08">08 · Primeros auxilios</option>
+              <option value="mic_t2_09">09 · RIPCI (instalaciones PCI)</option>
+              <option value="mic_t2_10">10 · CTE (Código Técnico de la Edificación)</option>
+              <option value="mic_t2_11">11 · Reglamento incendios industriales</option>
+              <option value="mic_t2_12">12 · Norma Básica de Protección Civil</option>
+              <option value="mic_t2_13">13 · Sistema Nacional de Protección Civil</option>
+              <option value="mic_t2_14">14 · Norma Básica de Autoprotección</option>
+            </optgroup>
+            <optgroup label="LR · Libro Rojo">
+              <option value="lr_09">LR · 09 Combustibles gaseosos</option>
+              <option value="lr_10">LR · 10 Instalaciones eléctricas</option>
+              <option value="lr_11">LR · 11 Instalaciones de suministro y evacuación de aguas en edificios</option>
+              <option value="lr_12">LR · 12 Ascensores</option>
+            </optgroup>
+
+            <!-- NUEVO GRUPO TUTOR BOMBERO -->
+            <optgroup label="TUTOR BOMBERO · Temario general">
+              <option value="tb_01">01 · Protección Civil. Ley 17/2015. Normas Básicas de Protección Civil y de Autoprotección</option>
+              <option value="tb_02">02 · Teoría del fuego. Explosiones. Conceptos de química</option>
+              <option value="tb_03">03 · Clasificación de incendios. Agentes extintores</option>
+              <option value="tb_04">04 · Sistemas de extinción de incendios. Extintores, BIES, columnas secas. RIPCI</option>
+              <option value="tb_05">05 · Útiles de extinción de incendios. Herramientas</option>
+              <option value="tb_06">06 · Equipos de protección individual. Equipos respiratorios. Rescate en altura</option>
+              <option value="tb_07">07 · Vehículos de los SPEIS. Normativa. Mecánica básica</option>
+              <option value="tb_08">08 · Física, conceptos básicos. Máquinas fundamentales</option>
+              <option value="tb_09">09 · Hidráulica y bombas</option>
+              <option value="tb_10">10 · Gases</option>
+              <option value="tb_11">11 · Electricidad. Instalaciones</option>
+              <option value="tb_12">12 · Mercancías peligrosas</option>
+              <option value="tb_13">13 · Radiotransmisiones</option>
+              <option value="tb_14">14 · Socorrismo y primeros auxilios</option>
+              <option value="tb_15">15 · Incendios forestales. Topografía básica y planos</option>
+              <option value="tb_16">16 · Intervenciones. Accidentes de tráfico. Ventilación. Túneles</option>
+              <option value="tb_17">17 · Construcción. Apeos y apuntalamientos. Sismos</option>
+              <option value="tb_18">18 · Código Técnico de Edificación (CTE)</option>
+              <option value="tb_19">19 · RD 164/2025, Reglamento de Seguridad Contra Incendios en Establecimientos Industriales (actual)</option>
+              <option value="tb_20">20 · Ley de Prevención de riesgos laborales</option>
+              <option value="tb_21">21 · Ascensores</option>
+            </optgroup>
+
+            <optgroup label="Especial">
+              <option value="fav">⭐ Preguntas importantes</option>
+              <option value="failed">❌ Preguntas falladas</option>
+            </optgroup>
+            <optgroup id="customTopicsGroup" label="Mis temas">
+              <!-- Temas personalizados -->
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="bank-select-row" style="font-size:11px;">
+          <span>Orden:</span>
+          <select id="orderMode" style="padding:3px 8px; border-radius:999px; border:1px solid rgba(148,163,184,0.8); font-size:11px; background:#f9fafb;">
+            <option value="random" selected>Aleatorio</option>
+            <option value="sequential">En orden</option>
+          </select>
+          <button id="wipeBankBtn" class="small-link-btn" style="color:#ef4444;">
+            🗑 Vaciar tema
+          </button>
+          <!-- NUEVO: borrar tema personalizado -->
+          <button id="deleteBankBtn" class="small-link-btn" style="color:#b91c1c;">
+            🗑 Eliminar tema
+          </button>
+          <button id="newBankBtn" class="small-link-btn">➕ Nuevo tema</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-top-row">
+        <div id="authStatus" class="auth-status">Modo invitado · sin iniciar sesión</div>
+        <div class="auth-controls">
+          <input id="authEmail" class="auth-input" type="email" placeholder="Email admin" autocomplete="username" />
+          <input id="authPassword" class="auth-input" type="password" placeholder="Contraseña" autocomplete="current-password" />
+          <button id="loginBtn" class="btn secondary small">Entrar</button>
+          <button id="logoutBtn" class="btn secondary small" style="display:none;">Salir</button>
+        </div>
+      </div>
+      <div class="auth-actions-row">
+        <button id="statsBtn" class="btn secondary small">📊 Ver estadísticas</button>
+        <button id="focusBtn" class="btn secondary small">🧘 Modo enfoque</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span id="progressLabel">Cargando...</span>
+        <span id="hitRate">Aciertos: 0%</span>
+      </div>
+      <div class="bar">
+        <div id="barFill" class="bar-fill"></div>
+      </div>
+    </div>
+
+    <div id="quizCard" class="card">
+      <p>Conectando a la base de datos de preguntas...</p>
+    </div>
+
+    <div class="bank-info" id="bankInfo">Preguntas en banco: 0</div>
+
+    <div class="bottom-row">
+      <div>
+        <div class="score">
+          Puntuación: <strong id="scoreText">0 / 0</strong>
+        </div>
+        <div id="questionNav" class="question-nav"></div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+        <button id="favoriteBtn" class="btn secondary">☆ Marcar</button>
+        <button id="editBtn" class="btn secondary"✏️ Editar</button>
+        <button id="explainBtn" class="btn secondary">📝 Explicación</button>
+        <button id="deleteBtn" class="btn danger">🗑 Eliminar</button>
+        <button id="nextBtn" class="btn" disabled>Siguiente ➜</button>
+      </div>
+    </div>
+
+    <details class="import-panel" id="adminImportPanel">
+      <summary>Importar / exportar preguntas (formato masivo)</summary>
+      <div class="import-body">
+        <p style="margin-bottom:4px;">
+          Pega aquí un <strong>array JSON</strong> con preguntas en uno de estos formatos:
+        </p>
+        <ul style="margin-left:16px; margin-bottom:6px;">
+          <li><code>{ "pregunta", "opciones", "correcta", "explicacion" }</code></li>
+          <li><code>{ "text", "options", "correct", "explanation" }</code> (formato interno)</li>
+        </ul>
+        <textarea id="bulkInput" placeholder='Ejemplo rápido:
+[
+  {
+    "pregunta": "¿Año de la Constitución?",
+    "opciones": ["1975", "1978", "1982", "1992"],
+    "correcta": "2",
+    "explicacion": "Se aprobó en referéndum en 1978."
+  }
+]'></textarea>
+        <div class="import-actions">
+          <button id="exportBtn" class="btn secondary">📤 Descargar banco</button>
+          <button id="importBtn" class="btn">📥 Importar preguntas</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+
+  <script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB7BoDCs0Lod6kYkUSGSEif7MXtLcXPSBQ",
+    authDomain: "testbomberos-72e1a.firebaseapp.com",
+    projectId: "testbomberos-72e1a",
+    storageBucket: "testbomberos-72e1a.appspot.com",
+    messagingSenderId: "688305920236",
+    appId: "1:688305920236:web:8abaea955a6bc1ceb4ce11",
+    measurementId: "G-7Q86L6WSF8"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const auth = firebase.auth();
+  const FieldValue = firebase.firestore.FieldValue;
+
+  const FAVORITES_BANK_ID = "fav";
+  const FAILED_BANK_ID = "failed";
+
+  const RAW_CE = [
+    {
+      text: "¿En qué año se aprobó en referéndum la Constitución Española?",
+      options: ["1975", "1978", "1982", "1992"],
+      correct: 1,
+      explanation: "La Constitución se aprobó en referéndum el 6 de diciembre de 1978."
+    }
+  ];
+  const RAW_EMPTY = [];
+
+  const BANKS = {
+    ce: { name: "CE · Constitución Española", storageKey: "banks/ce", raw: RAW_CE, cloud: true },
+
+    // MICRAS TOMO I
+    mic_t1_01: { name: "Micras T1 · 01 Química del fuego", storageKey: "banks/mic_t1_01", raw: RAW_EMPTY, cloud: true },
+    mic_t1_02: { name: "Micras T1 · 02 Agentes extintores y mecanismos de extinción", storageKey: "banks/mic_t1_02", raw: RAW_EMPTY, cloud: true },
+    mic_t1_03: { name: "Micras T1 · 03 Instalaciones contra incendios", storageKey: "banks/mic_t1_03", raw: RAW_EMPTY, cloud: true },
+    mic_t1_04: { name: "Micras T1 · 04 EPIS", storageKey: "banks/mic_t1_04", raw: RAW_EMPTY, cloud: true },
+    mic_t1_05: { name: "Micras T1 · 05 Incendios forestales", storageKey: "banks/mic_t1_05", raw: RAW_EMPTY, cloud: true },
+    mic_t1_06: { name: "Micras T1 · 06 Mercancías peligrosas (MMPP)", storageKey: "banks/mic_t1_06", raw: RAW_EMPTY, cloud: true },
+    mic_t1_07: { name: "Micras T1 · 07 Incendios, explosiones y ventilación", storageKey: "banks/mic_t1_07", raw: RAW_EMPTY, cloud: true },
+    mic_t1_08: { name: "Micras T1 · 08 Materiales", storageKey: "banks/mic_t1_08", raw: RAW_EMPTY, cloud: true },
+    mic_t1_09: { name: "Micras T1 · 09 Excarcelación", storageKey: "banks/mic_t1_09", raw: RAW_EMPTY, cloud: true },
+    mic_t1_10:{ name: "Micras T1 · 10 Hidráulica y bombas", storageKey: "banks/mic_t1_10", raw: RAW_EMPTY, cloud: true },
+
+    // MICRAS TOMO II
+    mic_t2_01:{ name: "Micras T2 · 01 Vehículos", storageKey: "banks/mic_t2_01", raw: RAW_EMPTY, cloud: true },
+    mic_t2_02:{ name: "Micras T2 · 02 Edificación", storageKey: "banks/mic_t2_02", raw: RAW_EMPTY, cloud: true },
+    mic_t2_03:{ name: "Micras T2 · 03 Acción del fuego en la edificación", storageKey: "banks/mic_t2_03", raw: RAW_EMPTY, cloud: true },
+    mic_t2_04:{ name: "Micras T2 · 04 Apuntalamientos", storageKey: "banks/mic_t2_04", raw: RAW_EMPTY, cloud: true },
+    mic_t2_05:{ name: "Micras T2 · 05 Ascensores", storageKey: "banks/mic_t2_05", raw: RAW_EMPTY, cloud: true },
+    mic_t2_06:{ name: "Micras T2 · 06 Electricidad", storageKey: "banks/mic_t2_06", raw: RAW_EMPTY, cloud: true },
+    mic_t2_07:{ name: "Micras T2 · 07 Gas, Agua, Saneamiento, Calefacción", storageKey: "banks/mic_t2_07", raw: RAW_EMPTY, cloud: true },
+    mic_t2_08:{ name: "Micras T2 · 08 Primeros auxilios", storageKey: "banks/mic_t2_08", raw: RAW_EMPTY, cloud: true },
+    mic_t2_09:{ name: "Micras T2 · 09 RIPCI", storageKey: "banks/mic_t2_09", raw: RAW_EMPTY, cloud: true },
+    mic_t2_10:{ name: "Micras T2 · 10 Código Técnico de la Edificación", storageKey: "banks/mic_t2_10", raw: RAW_EMPTY, cloud: true },
+    mic_t2_11:{ name: "Micras T2 · 11 Reglamento incendios industriales", storageKey: "banks/mic_t2_11", raw: RAW_EMPTY, cloud: true },
+    mic_t2_12:{ name: "Micras T2 · 12 Norma Básica de Protección Civil", storageKey: "banks/mic_t2_12", raw: RAW_EMPTY, cloud: true },
+    mic_t2_13:{ name: "Micras T2 · 13 Sistema Nacional de Protección Civil", storageKey: "banks/mic_t2_13", raw: RAW_EMPTY, cloud: true },
+    mic_t2_14:{ name: "Micras T2 · 14 Norma Básica de Autoprotección", storageKey: "banks/mic_t2_14", raw: RAW_EMPTY, cloud: true },
+
+    // LIBRO ROJO
+    lr_09: { name: "LR · 09 Combustibles gaseosos", storageKey: "banks/lr_09", raw: RAW_EMPTY, cloud: true },
+    lr_10: { name: "LR · 10 Instalaciones eléctricas", storageKey: "banks/lr_10", raw: RAW_EMPTY, cloud: true },
+    lr_11: { name: "LR · 11 Instalaciones de suministro y evacuación de aguas en edificios", storageKey: "banks/lr_11", raw: RAW_EMPTY, cloud: true },
+    lr_12: { name: "LR · 12 Ascensores", storageKey: "banks/lr_12", raw: RAW_EMPTY, cloud: true },
+
+    // TUTOR BOMBERO · TEMARIO GENERAL
+    tb_01: { name: "Tutor Bombero · 01 Protección Civil. Ley 17/2015. Normas Básicas de Protección Civil y de Autoprotección", storageKey: "banks/tb_01", raw: RAW_EMPTY, cloud: true },
+    tb_02: { name: "Tutor Bombero · 02 Teoría del fuego. Explosiones. Conceptos de química", storageKey: "banks/tb_02", raw: RAW_EMPTY, cloud: true },
+    tb_03: { name: "Tutor Bombero · 03 Clasificación de incendios. Agentes extintores", storageKey: "banks/tb_03", raw: RAW_EMPTY, cloud: true },
+    tb_04: { name: "Tutor Bombero · 04 Sistemas de extinción de incendios. Extintores, BIES, columnas secas. RIPCI", storageKey: "banks/tb_04", raw: RAW_EMPTY, cloud: true },
+    tb_05: { name: "Tutor Bombero · 05 Útiles de extinción de incendios. Herramientas", storageKey: "banks/tb_05", raw: RAW_EMPTY, cloud: true },
+    tb_06: { name: "Tutor Bombero · 06 Equipos de protección individual. Equipos respiratorios. Rescate en altura", storageKey: "banks/tb_06", raw: RAW_EMPTY, cloud: true },
+    tb_07: { name: "Tutor Bombero · 07 Vehículos de los SPEIS. Normativa. Mecánica básica", storageKey: "banks/tb_07", raw: RAW_EMPTY, cloud: true },
+    tb_08: { name: "Tutor Bombero · 08 Física, conceptos básicos. Máquinas fundamentales", storageKey: "banks/tb_08", raw: RAW_EMPTY, cloud: true },
+    tb_09: { name: "Tutor Bombero · 09 Hidráulica y bombas", storageKey: "banks/tb_09", raw: RAW_EMPTY, cloud: true },
+    tb_10:{ name: "Tutor Bombero · 10 Gases", storageKey: "banks/tb_10", raw: RAW_EMPTY, cloud: true },
+    tb_11:{ name: "Tutor Bombero · 11 Electricidad. Instalaciones", storageKey: "banks/tb_11", raw: RAW_EMPTY, cloud: true },
+    tb_12:{ name: "Tutor Bombero · 12 Mercancías peligrosas", storageKey: "banks/tb_12", raw: RAW_EMPTY, cloud: true },
+    tb_13:{ name: "Tutor Bombero · 13 Radiotransmisiones", storageKey: "banks/tb_13", raw: RAW_EMPTY, cloud: true },
+    tb_14:{ name: "Tutor Bombero · 14 Socorrismo y primeros auxilios", storageKey: "banks/tb_14", raw: RAW_EMPTY, cloud: true },
+    tb_15:{ name: "Tutor Bombero · 15 Incendios forestales. Topografía básica y planos", storageKey: "banks/tb_15", raw: RAW_EMPTY, cloud: true },
+    tb_16:{ name: "Tutor Bombero · 16 Intervenciones. Accidentes de tráfico. Ventilación. Túneles", storageKey: "banks/tb_16", raw: RAW_EMPTY, cloud: true },
+    tb_17:{ name: "Tutor Bombero · 17 Construcción. Apeos y apuntalamientos. Sismos", storageKey: "banks/tb_17", raw: RAW_EMPTY, cloud: true },
+    tb_18:{ name: "Tutor Bombero · 18 Código Técnico de Edificación (CTE)", storageKey: "banks/tb_18", raw: RAW_EMPTY, cloud: true },
+    tb_19:{ name: "Tutor Bombero · 19 RD 164/2025, Reglamento de Seguridad Contra Incendios en Establecimientos Industriales (actual)", storageKey: "banks/tb_19", raw: RAW_EMPTY, cloud: true },
+    tb_20:{ name: "Tutor Bombero · 20 Ley de Prevención de riesgos laborales", storageKey: "banks/tb_20", raw: RAW_EMPTY, cloud: true },
+    tb_21:{ name: "Tutor Bombero · 21 Ascensores", storageKey: "banks/tb_21", raw: RAW_EMPTY, cloud: true },
+
+    // Especiales locales
+    [FAVORITES_BANK_ID]: {
+      name: "⭐ Preguntas importantes",
+      storageKey: "bank_favoritas",
+      raw: RAW_EMPTY,
+      cloud: false
+    },
+    [FAILED_BANK_ID]: {
+      name: "❌ Preguntas falladas",
+      storageKey: "bank_falladas",
+      raw: RAW_EMPTY,
+      cloud: false
+    }
+  };
+
+  let customBanks = [];
+
+  function normalizarPreguntas(arr) {
+    return arr.map(q => {
+      if (q.text && q.options && typeof q.correct === "number") {
+        return {
+          text: q.text,
+          options: q.options,
+          correct: q.correct,
+          explanation: q.explanation || ""
+        };
+      }
+      if (q.pregunta && q.opciones && q.correcta) {
+        return {
+          text: q.pregunta,
+          options: q.opciones,
+          correct: parseInt(q.correcta, 10) - 1,
+          explanation: q.explicacion || q.explanation || ""
+        };
+      }
+      throw new Error("Formato de pregunta no reconocido");
+    });
+  }
+
+  const quizCard = document.getElementById("quizCard");
+  const nextBtn = document.getElementById("nextBtn");
+  const deleteBtn = document.getElementById("deleteBtn");
+  const favoriteBtn = document.getElementById("favoriteBtn");
+  const editBtn = document.getElementById("editBtn");
+  const explainBtn = document.getElementById("explainBtn");
+  const progressLabel = document.getElementById("progressLabel");
+  const hitRate = document.getElementById("hitRate");
+  const barFill = document.getElementById("barFill");
+  const scoreText = document.getElementById("scoreText");
+  const bankInfo = document.getElementById("bankInfo");
+  const currentBankLabel = document.getElementById("currentBankLabel");
+  const questionNav = document.getElementById("questionNav");
+
+  const bulkInput = document.getElementById("bulkInput");
+  const importBtn = document.getElementById("importBtn");
+  const exportBtn = document.getElementById("exportBtn");
+  const bankSelect = document.getElementById("bankSelect");
+  const adminImportPanel = document.getElementById("adminImportPanel");
+  const orderModeSelect = document.getElementById("orderMode");
+  const newBankBtn = document.getElementById("newBankBtn");
+  const wipeBankBtn = document.getElementById("wipeBankBtn");
+  const deleteBankBtn = document.getElementById("deleteBankBtn");
+  const customTopicsGroup = document.getElementById("customTopicsGroup");
+
+  const authStatus = document.getElementById("authStatus");
+  const authEmail = document.getElementById("authEmail");
+  const authPassword = document.getElementById("authPassword");
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const statsBtn = document.getElementById("statsBtn");
+  const focusBtn = document.getElementById("focusBtn");
+
+  let currentBankId = "ce";
+  let questions = [];
+  let order = [];
+  let currentIndex = 0;
+  let selectedIndex = null;
+  let score = 0;
+  let hasChecked = false;
+  let favorites = [];
+  let questionStatuses = [];
+
+  let currentUser = null;
+  let isAdmin = false;
+  let showingStats = false;
+  let focusMode = false;
+
+  let orderMode = localStorage.getItem("fuego_order_mode") || "random";
+  if (orderModeSelect) orderModeSelect.value = orderMode;
+
+  function loadFavoritesFromStorage() {
+    const def = BANKS[FAVORITES_BANK_ID];
+    try {
+      const saved = localStorage.getItem(def.storageKey);
+      favorites = saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      favorites = [];
+    }
+  }
+
+  function saveFavorites() {
+    const def = BANKS[FAVORITES_BANK_ID];
+    try {
+      localStorage.setItem(def.storageKey, JSON.stringify(favorites));
+    } catch (e) {}
+  }
+
+  function sameQuestion(a, b) {
+    if (!a || !b) return false;
+    if (a.text !== b.text) return false;
+    if (!Array.isArray(a.options) || !Array.isArray(b.options)) return false;
+    if (a.options.length !== b.options.length) return false;
+    for (let i = 0; i < a.options.length; i++) {
+      if (a.options[i] !== b.options[i]) return false;
+    }
+    return a.correct === b.correct;
+  }
+
+  function isInFavorites(q) {
+    return favorites.some(f => sameQuestion(f, q));
+  }
+
+  function removeFromFavorites(q) {
+    favorites = favorites.filter(f => !sameQuestion(f, q));
+    saveFavorites();
+  }
+
+  function updateFavoriteButton(q) {
+    if (!q || currentBankId === FAVORITES_BANK_ID || currentBankId === FAILED_BANK_ID) {
+      favoriteBtn.disabled = (currentBankId === FAVORITES_BANK_ID || currentBankId === FAILED_BANK_ID) || !q;
+      favoriteBtn.textContent = "☆ Marcar";
+      return;
+    }
+    favoriteBtn.disabled = false;
+    favoriteBtn.textContent = isInFavorites(q) ? "⭐ Marcada" : "☆ Marcar";
+  }
+
+  function updateUIForAuth() {
+    if (currentUser) {
+      authStatus.textContent = `Conectado como ${currentUser.email} (admin)`;
+      loginBtn.style.display = "inline-flex";
+      logoutBtn.style.display = "inline-flex";
+      authEmail.style.display = "none";
+      authPassword.style.display = "none";
+      loginBtn.textContent = "Cambiar usuario";
+    } else {
+      authStatus.textContent = "Modo invitado · sin iniciar sesión";
+      loginBtn.style.display = "inline-flex";
+      logoutBtn.style.display = "none";
+      authEmail.style.display = "inline-block";
+      authPassword.style.display = "inline-block";
+      loginBtn.textContent = "Entrar";
+    }
+
+    if (adminImportPanel) adminImportPanel.style.display = isAdmin ? "block" : "none";
+    deleteBtn.style.display = isAdmin ? "inline-flex" : "none";
+    editBtn.style.display = isAdmin ? "inline-flex" : "none";
+    if (wipeBankBtn) wipeBankBtn.style.display = isAdmin ? "inline-flex" : "none";
+    if (deleteBankBtn) deleteBankBtn.style.display = isAdmin ? "inline-flex" : "none";
+  }
+
+  function addCustomBankDefinition(info) {
+    BANKS[info.id] = {
+      name: info.name,
+      storageKey: `banks/${info.id}`,
+      raw: RAW_EMPTY,
+      cloud: true,
+      custom: true
+    };
+  }
+
+  function refreshCustomTopicsOptions() {
+    if (!customTopicsGroup) return;
+    customTopicsGroup.innerHTML = "";
+    customBanks.forEach(info => {
+      const opt = document.createElement("option");
+      opt.value = info.id;
+      opt.textContent = info.name;
+      customTopicsGroup.appendChild(opt);
+    });
+  }
+
+  async function loadCustomBanks() {
+    try {
+      const doc = await db.collection("config").doc("customBanks").get();
+      if (doc.exists) {
+        const data = doc.data();
+        customBanks = Array.isArray(data.banks) ? data.banks : [];
+        customBanks.forEach(addCustomBankDefinition);
+        refreshCustomTopicsOptions();
+      }
+    } catch (e) {
+      console.error("Error cargando bancos personalizados", e);
+    }
+  }
+
+  async function saveCustomBanks() {
+    try {
+      await db.collection("config").doc("customBanks").set({ banks: customBanks });
+    } catch (e) {
+      console.error("Error guardando bancos personalizados", e);
+    }
+  }
+
+  function guardarBanco() {
+    const def = BANKS[currentBankId];
+    if (!def) return;
+
+    if (currentBankId === FAVORITES_BANK_ID || currentBankId === FAILED_BANK_ID) {
+      if (currentBankId === FAVORITES_BANK_ID) saveFavorites();
+      return;
+    }
+
+    if (!isAdmin) {
+      alert("Solo el administrador puede guardar cambios en los bancos.");
+      return;
+    }
+
+    if (def.cloud) {
+      db.doc(def.storageKey)
+        .set({ questions: questions, name: def.name })
+        .catch(error => {
+          console.error("Error al guardar en Firestore:", error);
+          alert("ERROR: No se pudo guardar el banco en la nube.");
+        });
+    }
+  }
+
+  function actualizarBankInfo() {
+    bankInfo.textContent = `Preguntas en banco: ${questions.length}`;
+  }
+
+  function resetOrder() {
+    order = questions.map((_, i) => i);
+    if (orderMode === "random") {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    }
+    currentIndex = 0;
+  }
+
+  function initQuestionStatuses() {
+    questionStatuses = new Array(questions.length).fill(null);
+  }
+
+  function getPreguntaActual() {
+    if (questions.length === 0 || order.length === 0) return null;
+    return questions[order[currentIndex]];
+  }
+
+  async function cargarBancoFalladas() {
+    if (!currentUser) {
+      quizCard.innerHTML = "<p>Inicia sesión para ver el banco de preguntas falladas.</p>";
+      questions = [];
+      return;
+    }
+
+    const uid = currentUser.uid;
+    try {
+      const qSnap = await db
+        .collection("stats")
+        .doc(uid)
+        .collection("questions")
+        .where("timesWrong", ">", 0)
+        .get();
+
+      const statsList = [];
+      qSnap.forEach(doc => statsList.push(doc.data()));
+
+      if (statsList.length === 0) {
+        quizCard.innerHTML = "<p>Todavía no tienes preguntas registradas como falladas.</p>";
+        questions = [];
+        return;
+      }
+
+      const byBank = {};
+      statsList.forEach(s => {
+        if (!s.bankId || !s.text) return;
+        if (!byBank[s.bankId]) byBank[s.bankId] = new Set();
+        byBank[s.bankId].add(s.text);
+      });
+
+      const collected = [];
+      const bankIds = Object.keys(byBank);
+
+      for (const bid of bankIds) {
+        const def = BANKS[bid];
+        if (!def) continue;
+
+        let bankQuestions = [];
+
+        if (def.cloud) {
+          try {
+            const snap = await db.doc(def.storageKey).get();
+            const data = snap.exists ? snap.data().questions : null;
+            if (data && Array.isArray(data)) {
+              bankQuestions = data.map(q => ({
+                text: q.text,
+                options: q.options,
+                correct: q.correct,
+                explanation: q.explanation || ""
+              }));
+            } else if (def.raw && def.raw.length > 0) {
+              bankQuestions = normalizarPreguntas(def.raw);
+            }
+          } catch (e) {
+            if (def.raw && def.raw.length > 0) {
+              bankQuestions = normalizarPreguntas(def.raw);
+            }
+          }
+        } else if (def.raw && def.raw.length > 0) {
+          bankQuestions = normalizarPreguntas(def.raw);
+        }
+
+        const needed = byBank[bid];
+        bankQuestions.forEach(q => {
+          if (needed.has(q.text)) collected.push(q);
+        });
+      }
+
+      questions = collected;
+
+      if (questions.length === 0) {
+        quizCard.innerHTML = "<p>No se pudieron recuperar los enunciados de las preguntas falladas.</p>";
+      }
+    } catch (e) {
+      console.error("Error cargando preguntas falladas", e);
+      quizCard.innerHTML = "<p style='color:var(--error);'>No se pudo cargar el banco de preguntas falladas.</p>";
+      questions = [];
+    }
+  }
+
+  async function cargarBanco(bankId) {
+    showingStats = false;
+    currentBankId = bankId;
+    const def = BANKS[bankId];
+    currentBankLabel.textContent = "· " + (def ? def.name : bankId);
+    questions = [];
+
+    quizCard.innerHTML = `<p>Cargando preguntas del banco ${def ? def.name : bankId}...</p>`;
+
+    try {
+      if (bankId === FAVORITES_BANK_ID) {
+        loadFavoritesFromStorage();
+        questions = favorites.slice();
+      } else if (bankId === FAILED_BANK_ID) {
+        await cargarBancoFalladas();
+      } else if (def && def.cloud) {
+        const docSnap = await db.doc(def.storageKey).get();
+        const data = docSnap.exists ? docSnap.data().questions : null;
+
+        if (data && Array.isArray(data) && data.length > 0) {
+          questions = data.map(q => ({
+            text: q.text,
+            options: q.options,
+            correct: q.correct,
+            explanation: q.explanation || ""
+          }));
+        } else if (def.raw && def.raw.length > 0) {
+          questions = normalizarPreguntas(def.raw);
+          if (isAdmin) guardarBanco();
+        } else {
+          questions = [];
+        }
+      }
+
+      if (questions.length === 0 && def && def.raw && def.raw.length > 0 && bankId !== FAILED_BANK_ID && bankId !== FAVORITES_BANK_ID) {
+        questions = normalizarPreguntas(def.raw);
+      }
+
+    } catch (e) {
+      console.error("Error al cargar el banco:", e);
+      quizCard.innerHTML = `<p style="color:var(--error);">ERROR AL CARGAR.</p>`;
+      questions = def && def.raw && def.raw.length ? normalizarPreguntas(def.raw) : [];
+    }
+
+    score = 0;
+    resetOrder();
+    initQuestionStatuses();
+    actualizarBankInfo();
+
+    if (currentBankId === FAILED_BANK_ID && questions.length === 0) {
+      questionNav.innerHTML = "";
+      nextBtn.disabled = true;
+      deleteBtn.disabled = true;
+      updateFavoriteButton(null);
+      progressLabel.textContent = "Sin preguntas";
+      hitRate.textContent = "Aciertos: 0%";
+      barFill.style.width = "0%";
+      scoreText.textContent = "0 / 0";
+      return;
+    }
+
+    renderQuestion();
+    renderQuestionNav();
+  }
+
+  function getTodayId() {
+    const d = new Date();
+    return d.toISOString().slice(0, 10);
+  }
+
+  async function recordAnswerStats(bankId, q, isCorrect) {
+    if (!currentUser) return;
+    if (bankId === FAILED_BANK_ID) return;
+
+    const uid = currentUser.uid;
+    const dayId = getTodayId();
+
+    const dayRef = db.collection("stats").doc(uid).collection("days").doc(dayId);
+    const updates = {
+      date: dayId,
+      totalAnswered: FieldValue.increment(1),
+      totalCorrect: FieldValue.increment(isCorrect ? 1 : 0),
+      [`banks.${bankId}.answered`]: FieldValue.increment(1),
+      [`banks.${bankId}.correct`]: FieldValue.increment(isCorrect ? 1 : 0)
+    };
+
+    try {
+      await dayRef.set(updates, { merge: true });
+    } catch (e) {}
+
+    const key = `${bankId}::${q.text.slice(0, 120)}`;
+    const qRef = db.collection("stats").doc(uid).collection("questions").doc(key);
+    const qUpdates = {
+      bankId,
+      text: q.text,
+      timesAnswered: FieldValue.increment(1)
+    };
+    if (!isCorrect) qUpdates.timesWrong = FieldValue.increment(1);
+
+    try {
+      await qRef.set(qUpdates, { merge: true });
+    } catch (e) {}
+  }
+
+  async function recordSessionStats(bankId, total, correct) {
+    if (!currentUser) return;
+    if (bankId === FAILED_BANK_ID) return;
+
+    const uid = currentUser.uid;
+    const ref = db.collection("stats").doc(uid).collection("sessions").doc();
+    try {
+      await ref.set({
+        bankId,
+        total,
+        correct,
+        hitPercent: total > 0 ? Math.round((correct / total) * 100) : 0,
+        createdAt: FieldValue.serverTimestamp(),
+        dateId: getTodayId()
+      });
+    } catch (e) {}
+  }
+
+  function renderQuestionNav() {
+    if (!questionNav) return;
+    questionNav.innerHTML = "";
+    if (questions.length === 0 || order.length === 0) return;
+
+    const currentQIdx = order[currentIndex];
+
+    questions.forEach((_, qIdx) => {
+      const btn = document.createElement("button");
+      btn.className = "qnav-item";
+      btn.textContent = qIdx + 1;
+      btn.dataset.qindex = qIdx;
+
+      const status = questionStatuses[qIdx];
+      if (qIdx === currentQIdx) btn.classList.add("current");
+      if (status === "correct") btn.classList.add("correct");
+      if (status === "wrong") btn.classList.add("wrong");
+
+      btn.addEventListener("click", () => {
+        const pos = order.indexOf(qIdx);
+        if (pos !== -1) {
+          currentIndex = pos;
+          renderQuestion();
+        }
+      });
+
+      questionNav.appendChild(btn);
+    });
+  }
+
+  function renderQuestion() {
+    const q = getPreguntaActual();
+
+    if (!q) {
+      quizCard.innerHTML =
+        "<p>No hay preguntas aún en este banco. Importa algunas en el panel inferior (solo admin).</p>";
+      progressLabel.textContent = "Sin preguntas";
+      hitRate.textContent = "Aciertos: 0%";
+      scoreText.textContent = "0 / 0";
+      barFill.style.width = "0%";
+      nextBtn.disabled = true;
+      deleteBtn.disabled = true;
+      updateFavoriteButton(null);
+      return;
+    }
+
+    const total = questions.length;
+    const def = BANKS[currentBankId];
+    const remaining = total - (currentIndex + 1);
+
+    progressLabel.textContent = `Pregunta ${currentIndex + 1} / ${total}`;
+    barFill.style.width = `${(currentIndex / total) * 100}%`;
+    scoreText.textContent = `${score} / ${total}`;
+
+    const hitPercent = total === 0 ? 0 : Math.round((score / total) * 100);
+    hitRate.textContent = `Aciertos: ${hitPercent}%`;
+
+    quizCard.innerHTML = `
+      <div class="focus-meta">
+        <div class="focus-meta-bank">${def ? def.name : currentBankId}</div>
+        <div class="focus-meta-count">
+          Pregunta ${currentIndex + 1} de ${total}
+          · Quedan ${remaining >= 0 ? remaining : 0}
+        </div>
+      </div>
+      <div class="question-index">Pregunta ${currentIndex + 1}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="meta">
+        <span>${total} preguntas totales</span>
+        <span>Haz clic para responder o pulsa Enter</span>
+      </div>
+      <div class="options">
+        ${q.options
+          .map(
+            (opt, i) => `
+          <button class="option" data-index="${i}">
+            <span class="option-label">${String.fromCharCode(65 + i)}.</span>
+            <span class="option-text">${opt}</span>
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+      <div id="feedback" class="feedback"></div>
+      <div id="explanationBox" class="explanation" style="display:none;"></div>
+    `;
+
+    selectedIndex = null;
+    hasChecked = false;
+    nextBtn.disabled = true;
+    deleteBtn.disabled = (currentBankId === FAVORITES_BANK_ID || currentBankId === FAILED_BANK_ID) || !isAdmin;
+    nextBtn.textContent =
+      currentIndex === questions.length - 1 ? "Ver resultado" : "Siguiente ➜";
+
+    document.querySelectorAll(".option").forEach((btn) => {
+      btn.addEventListener("click", () =>
+        handleSelect(parseInt(btn.dataset.index, 10))
+      );
+    });
+
+    updateFavoriteButton(q);
+    renderQuestionNav();
+  }
+
+  function handleSelect(index) {
+    if (hasChecked) return;
+    selectedIndex = index;
+    const options = document.querySelectorAll(".option");
+    options.forEach((btn) => btn.classList.remove("selected"));
+    options[index].classList.add("selected");
+    checkAnswer();
+  }
+
+  function checkAnswer() {
+    if (selectedIndex === null || hasChecked) return;
+
+    hasChecked = true;
+    const q = getPreguntaActual();
+    const options = document.querySelectorAll(".option");
+    const feedback = document.getElementById("feedback");
+    const expBox = document.getElementById("explanationBox");
+
+    options.forEach((btn) => btn.classList.remove("correct", "wrong"));
+
+    const isCorrect = selectedIndex === q.correct;
+
+    if (isCorrect) {
+      score++;
+      feedback.textContent = "✅ Correcto";
+      feedback.className = "feedback correct";
+      options[selectedIndex].classList.add("correct");
+    } else {
+      feedback.textContent = "❌ Incorrecto";
+      feedback.className = "feedback wrong";
+      options[selectedIndex].classList.add("wrong");
+      options[q.correct].classList.add("correct");
+    }
+
+    const qIndex = order[currentIndex];
+    questionStatuses[qIndex] = isCorrect ? "correct" : "wrong";
+    renderQuestionNav();
+
+    const total = questions.length;
+    const hitPercent = Math.round((score / total) * 100);
+    hitRate.textContent = `Aciertos: ${hitPercent}%`;
+    scoreText.textContent = `${score} / ${total}`;
+
+    nextBtn.disabled = false;
+
+    const exp = q.explanation && String(q.explanation).trim();
+    if (exp) {
+      expBox.style.display = "block";
+      expBox.textContent = exp;
+    } else {
+      expBox.style.display = "none";
+      expBox.textContent = "";
+    }
+
+    recordAnswerStats(currentBankId, q, isCorrect);
+  }
+
+  function goNext() {
+    if (!hasChecked) return;
+
+    if (currentIndex < questions.length - 1) {
+      currentIndex++;
+      renderQuestion();
+    } else {
+      renderResult();
+    }
+  }
+
+  function handleEnter() {
+    if (!hasChecked) {
+      if (selectedIndex !== null) checkAnswer();
+    } else {
+      goNext();
+    }
+  }
+
+  function renderResult() {
+    const total = questions.length;
+    const hitPercent = total === 0 ? 0 : Math.round((score / total) * 100);
+
+    barFill.style.width = "100%";
+    progressLabel.textContent = "Test finalizado";
+    hitRate.textContent = `Aciertos: ${hitPercent}%`;
+    scoreText.textContent = `${score} / ${total}`;
+
+    let mensaje;
+    if (hitPercent === 100) mensaje = "Brutal. Pleno absoluto. 🔥";
+    else if (hitPercent >= 80) mensaje = "Muy bien, nivel opositor serio.";
+    else if (hitPercent >= 60) mensaje = "Aprobado justo, hay que apretar.";
+    else mensaje = "Toca repasar. Mejor fallar aquí que en el examen.";
+
+    quizCard.innerHTML = `
+      <div class="result-title">Resultado</div>
+      <div class="result-text">
+        Has acertado <strong>${score}</strong> de <strong>${total}</strong> preguntas (${hitPercent}%).
+        <br><br>${mensaje}
+      </div>
+      <button id="restartBtn" class="btn secondary">Repetir test 🔁</button>
+    `;
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      score = 0;
+      resetOrder();
+      initQuestionStatuses();
+      hasChecked = false;
+      nextBtn.textContent = "Siguiente ➜";
+      renderQuestion();
+    });
+
+    nextBtn.disabled = true;
+    deleteBtn.disabled = true;
+    updateFavoriteButton(null);
+
+    recordSessionStats(currentBankId, total, score);
+  }
+
+  nextBtn.addEventListener("click", () => {
+    if (!hasChecked) {
+      if (selectedIndex !== null) checkAnswer();
+    } else {
+      goNext();
+    }
+  });
+
+  deleteBtn.addEventListener("click", () => {
+    const q = getPreguntaActual();
+    if (questions.length === 0 || !q) return;
+
+    if (!isAdmin) {
+      alert("Solo el administrador puede borrar preguntas del banco.");
+      return;
+    }
+    if (currentBankId === FAVORITES_BANK_ID || currentBankId === FAILED_BANK_ID) {
+      alert("No se pueden borrar preguntas directamente desde este banco especial.");
+      return;
+    }
+
+    const qIndex = order[currentIndex];
+    const texto = q.text || "esta pregunta";
+
+    if (!confirm(`¿Seguro que quieres eliminar\n\n"${texto}"\n\ndel banco actual?`)) {
+      return;
+    }
+
+    questions.splice(qIndex, 1);
+    guardarBanco();
+    removeFromFavorites(q);
+
+    questionStatuses.splice(qIndex, 1);
+    order = order
+      .filter(i => i !== qIndex)
+      .map(i => (i > qIndex ? i - 1 : i));
+
+    if (order.length === 0) {
+      score = 0;
+      actualizarBankInfo();
+      renderQuestion();
+      renderQuestionNav();
+      return;
+    }
+
+    if (currentIndex >= order.length) currentIndex = order.length - 1;
+
+    actualizarBankInfo();
+    renderQuestion();
+    renderQuestionNav();
+  });
+
+  // VACIAR BANCO
+  if (wipeBankBtn) {
+    wipeBankBtn.addEventListener("click", async () => {
+      const def = BANKS[currentBankId];
+      if (!def) return;
+
+      if (!isAdmin) {
+        alert("Solo el administrador puede vaciar un banco de preguntas.");
+        return;
+      }
+
+      if (currentBankId === FAILED_BANK_ID) {
+        alert("El banco de falladas se genera automáticamente.");
+        return;
+      }
+
+      const msg = (currentBankId === FAVORITES_BANK_ID)
+        ? `Vas a eliminar TODAS las preguntas marcadas como favoritas.\n\n¿Seguro?`
+        : `Vas a eliminar TODAS las preguntas del banco:\n\n"${def.name}"\n\n¿Seguro?`;
+
+      if (!confirm(msg)) return;
+
+      try {
+        if (currentBankId === FAVORITES_BANK_ID) {
+          favorites = [];
+          saveFavorites();
+          questions = [];
+        } else {
+          questions = [];
+          if (def.cloud) {
+            await db.doc(def.storageKey).set({ questions: [], name: def.name });
+          }
+        }
+
+        questionStatuses = [];
+        order = [];
+        score = 0;
+        currentIndex = 0;
+
+        actualizarBankInfo();
+        renderQuestion();
+        renderQuestionNav();
+        alert("Banco vaciado correctamente.");
+      } catch (e) {
+        console.error("Error al vaciar el banco", e);
+        alert("No se pudo vaciar el banco en la nube.");
+      }
+    });
+  }
+
+  // ELIMINAR TEMA PERSONALIZADO COMPLETO
+  if (deleteBankBtn) {
+    deleteBankBtn.addEventListener("click", async () => {
+      if (!isAdmin) {
+        alert("Solo el administrador puede eliminar temas.");
+        return;
+      }
+      const selectedId = bankSelect.value;
+      const infoIndex = customBanks.findIndex(b => b.id === selectedId);
+      if (infoIndex === -1) {
+        alert("Solo puedes eliminar temas de 'Mis temas'.");
+        return;
+      }
+      const info = customBanks[infoIndex];
+      if (!confirm(`Vas a eliminar el tema personalizado:\n\n"${info.name}"\n\nSe borrará del menú y de la base de datos.\n\n¿Seguro?`)) {
+        return;
+      }
+      try {
+        await db.doc(`banks/${info.id}`).delete().catch(() => {});
+        customBanks.splice(infoIndex, 1);
+        delete BANKS[info.id];
+        await saveCustomBanks();
+        refreshCustomTopicsOptions();
+
+        if (currentBankId === info.id) {
+          bankSelect.value = "ce";
+          await cargarBanco("ce");
+        }
+
+        alert("Tema eliminado correctamente.");
+      } catch (e) {
+        console.error("Error eliminando tema", e);
+        alert("No se pudo eliminar el tema.");
+      }
+    });
+  }
+
+  favoriteBtn.addEventListener("click", () => {
+    const q = getPreguntaActual();
+    if (!q || currentBankId === FAVORITES_BANK_ID || currentBankId === FAILED_BANK_ID) return;
+
+    if (isInFavorites(q)) {
+      removeFromFavorites(q);
+    } else {
+      favorites.push(q);
+      saveFavorites();
+    }
+    updateFavoriteButton(q);
+  });
+
+  editBtn.addEventListener("click", () => {
+    const q = getPreguntaActual();
+    if (!q) return;
+
+    if (!isAdmin) {
+      alert("Solo el administrador puede editar preguntas.");
+      return;
+    }
+    if (currentBankId === FAVORITES_BANK_ID || currentBankId === FAILED_BANK_ID) {
+      alert("Edita la pregunta en su banco original.");
+      return;
+    }
+
+    const currentData = {
+      text: q.text,
+      options: q.options,
+      correct: q.correct + 1,
+      explanation: q.explanation || ""
+    };
+
+    const raw = prompt(
+      "Edita la pregunta en formato JSON.\n\nCampos: text, options (array), correct (1-4), explanation (opcional).",
+      JSON.stringify(currentData, null, 2)
+    );
+    if (raw === null) return;
+
+    try {
+      const edited = JSON.parse(raw);
+      if (
+        !edited.text ||
+        !Array.isArray(edited.options) ||
+        edited.options.length < 2 ||
+        typeof edited.correct !== "number" ||
+        edited.correct < 1 ||
+        edited.correct > edited.options.length
+      ) {
+        alert("Datos no válidos.");
+        return;
+      }
+
+      q.text = edited.text;
+      q.options = edited.options;
+      q.correct = edited.correct - 1;
+      q.explanation = edited.explanation || "";
+
+      const qIndex = order[currentIndex];
+      questions[qIndex] = q;
+
+      guardarBanco();
+      renderQuestion();
+      renderQuestionNav();
+    } catch (e) {
+      alert("No se pudo interpretar el JSON.");
+    }
+  });
+
+  explainBtn.addEventListener("click", () => {
+    const q = getPreguntaActual();
+    if (!q) return;
+
+    if (!hasChecked) {
+      alert("Primero responde la pregunta para ver o editar la explicación.");
+      return;
+    }
+
+    const expBox = document.getElementById("explanationBox");
+
+    if (!isAdmin) {
+      const exp = q.explanation && String(q.explanation).trim();
+      if (exp) {
+        expBox.style.display = "block";
+        expBox.textContent = exp;
+      } else {
+        alert("Esta pregunta aún no tiene explicación.");
+      }
+      return;
+    }
+
+    if (currentBankId === FAVORITES_BANK_ID || currentBankId === FAILED_BANK_ID) {
+      alert("Edita la explicación desde el banco original.");
+      return;
+    }
+
+    const currentExp = q.explanation || "";
+    const nueva = prompt(
+      "Escribe o edita la explicación de esta pregunta.\nSe guardará para todos los dispositivos.",
+      currentExp
+    );
+    if (nueva === null) return;
+
+    q.explanation = nueva;
+    guardarBanco();
+
+    const trimmed = nueva.trim();
+    if (trimmed) {
+      expBox.style.display = "block";
+      expBox.textContent = trimmed;
+    } else {
+      expBox.style.display = "none";
+      expBox.textContent = "";
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleEnter();
+    }
+  });
+
+  loginBtn.addEventListener("click", async () => {
+    const email = authEmail.value.trim();
+    const pass = authPassword.value.trim();
+
+    if (!currentUser) {
+      if (!email || !pass) {
+        alert("Pon email y contraseña de administrador");
+        return;
+      }
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        currentUser = cred.user;
+        isAdmin = true;
+        updateUIForAuth();
+      } catch (e) {
+        alert("No se pudo iniciar sesión: " + e.message);
+      }
+    } else {
+      try {
+        await auth.signOut();
+        currentUser = null;
+        isAdmin = false;
+        authEmail.value = "";
+        authPassword.value = "";
+        updateUIForAuth();
+      } catch (e) {
+        alert("Error al cerrar sesión");
+      }
+    }
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      await auth.signOut();
+      currentUser = null;
+      isAdmin = false;
+      authEmail.value = "";
+      authPassword.value = "";
+      updateUIForAuth();
+    } catch (e) {
+      alert("Error al cerrar sesión");
+    }
+  });
+
+  auth.onAuthStateChanged((user) => {
+    currentUser = user;
+    isAdmin = !!user;
+    updateUIForAuth();
+  });
+
+  importBtn.addEventListener("click", async () => {
+    if (currentBankId === FAILED_BANK_ID) {
+      alert("No se pueden importar preguntas en el banco de falladas.");
+      return;
+    }
+    const raw = bulkInput.value.trim();
+    if (!raw) {
+      alert("Pega primero el JSON con las preguntas.");
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      const array = Array.isArray(parsed) ? parsed : [];
+      const nuevas = normalizarPreguntas(array);
+      const oldLen = questions.length;
+      questions = questions.concat(nuevas);
+
+      if (currentBankId === FAVORITES_BANK_ID) {
+        favorites = questions.slice();
+        saveFavorites();
+      } else {
+        guardarBanco();
+      }
+
+      for (let i = 0; i < nuevas.length; i++) {
+        questionStatuses[oldLen + i] = null;
+      }
+
+      actualizarBankInfo();
+      score = 0;
+      resetOrder();
+      initQuestionStatuses();
+      renderQuestion();
+      renderQuestionNav();
+      alert(`Importadas ${nuevas.length} preguntas correctamente en el banco actual.`);
+    } catch (e) {
+      alert("Error al leer el JSON.");
+    }
+  });
+
+  exportBtn.addEventListener("click", () => {
+    if (currentBankId === FAILED_BANK_ID) {
+      alert("Este banco se genera automáticamente.");
+      return;
+    }
+    const def = BANKS[currentBankId];
+    const blob = new Blob([JSON.stringify(questions, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `banco_${(def ? def.storageKey : currentBankId).replace('/', '_')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  bankSelect.addEventListener("change", () => {
+    const nuevo = bankSelect.value;
+    cargarBanco(nuevo);
+  });
+
+  if (orderModeSelect) {
+    orderModeSelect.addEventListener("change", () => {
+      orderMode = orderModeSelect.value;
+      localStorage.setItem("fuego_order_mode", orderMode);
+      score = 0;
+      resetOrder();
+      initQuestionStatuses();
+      renderQuestion();
+      renderQuestionNav();
+    });
+  }
+
+  if (focusBtn) {
+    focusBtn.addEventListener("click", () => {
+      focusMode = !focusMode;
+      document.body.classList.toggle("focus-mode", focusMode);
+      focusBtn.textContent = focusMode ? "↩ Salir modo enfoque" : "🧘 Modo enfoque";
+    });
+  }
+
+  if (newBankBtn) {
+    newBankBtn.addEventListener("click", async () => {
+      if (!isAdmin) {
+        alert("Solo el administrador puede crear nuevos temas.");
+        return;
+      }
+      const nombre = prompt("Nombre del nuevo tema / banco de preguntas:");
+      if (!nombre) return;
+      const trimmed = nombre.trim();
+      if (!trimmed) return;
+
+      let slug = trimmed.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      if (!slug) slug = "tema";
+
+      let baseId = "custom_" + slug;
+      let id = baseId;
+      let n = 1;
+      while (BANKS[id]) {
+        id = baseId + "_" + n;
+        n++;
+      }
+
+      const info = { id, name: trimmed };
+      customBanks.push(info);
+      addCustomBankDefinition(info);
+      refreshCustomTopicsOptions();
+      await saveCustomBanks();
+
+      try {
+        await db.doc(`banks/${id}`).set({ questions: [], name: trimmed });
+      } catch (e) {}
+
+      bankSelect.value = id;
+      cargarBanco(id);
+    });
+  }
+
+  async function showStatsView() {
+    if (!currentUser) {
+      alert("Inicia sesión para ver tus estadísticas personales.");
+      return;
+    }
+
+    showingStats = true;
+    quizCard.innerHTML = "<p>Cargando estadísticas personales...</p>";
+
+    try {
+      const uid = currentUser.uid;
+
+      const daysSnap = await db.collection("stats").doc(uid).collection("days")
+        .orderBy("date", "asc")
+        .get();
+
+      const days = [];
+      daysSnap.forEach(doc => days.push(doc.data()));
+
+      const today = new Date();
+      const dayMap = {};
+      days.forEach(d => {
+        if (d.date) dayMap[d.date] = d;
+      });
+
+      const DAYS_WINDOW = 90;
+      const range = [];
+      for (let i = DAYS_WINDOW - 1; i >= 0; i--) {
+        const dt = new Date(today);
+        dt.setDate(today.getDate() - i);
+        const id = dt.toISOString().slice(0, 10);
+        const label = id.slice(5);
+        const data = dayMap[id] || {};
+        range.push({
+          id,
+          label,
+          total: data.totalAnswered || 0,
+          correct: data.totalCorrect || 0
+        });
+      }
+
+      const bankTotals = {};
+      days.forEach(d => {
+        if (!d.banks) return;
+        Object.keys(d.banks).forEach(bid => {
+          const b = d.banks[bid];
+          if (!bankTotals[bid]) bankTotals[bid] = { answered: 0, correct: 0 };
+          bankTotals[bid].answered += b.answered || 0;
+          bankTotals[bid].correct += b.correct || 0;
+        });
+      });
+
+      const qSnap = await db.collection("stats").doc(uid).collection("questions")
+        .orderBy("timesWrong", "desc")
+        .limit(5)
+        .get();
+
+      const worstQs = [];
+      qSnap.forEach(doc => worstQs.push(doc.data()));
+
+      const calendarHtml = `
+        <div class="stats-section">
+          <div class="stats-section-title">Actividad últimos 90 días</div>
+          <div class="stats-calendar">
+            ${range.map(d => `
+              <div class="stats-day ${d.total > 0 ? "has-data" : ""}">
+                <div class="stats-day-count">${d.total}</div>
+                <div class="stats-day-label">${d.label}</div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="stats-hint">Número de preguntas contestadas por día.</div>
+        </div>
+      `;
+
+      const banksHtml = `
+        <div class="stats-section">
+          <div class="stats-section-title">Rendimiento por banco</div>
+          ${
+            Object.keys(bankTotals).length === 0
+              ? "<p class='stats-empty'>Todavía no hay datos.</p>"
+              : `
+                <ul class="stats-bank-list">
+                  ${Object.keys(bankTotals).map(bid => {
+                    const info = bankTotals[bid];
+                    const def = BANKS[bid];
+                    const name = def ? def.name : bid;
+                    const acc = info.answered > 0
+                      ? Math.round((info.correct / info.answered) * 100)
+                      : 0;
+                    return `
+                      <li>
+                        <span class="stats-bank-name">${name}</span>
+                        <span class="stats-bank-data">${info.correct}/${info.answered} (${acc}%)</span>
+                      </li>
+                    `;
+                  }).join("")}
+                </ul>
+              `
+          }
+        </div>
+      `;
+
+      const worstHtml = `
+        <div class="stats-section">
+          <div class="stats-section-title">Preguntas más falladas</div>
+          ${
+            worstQs.length === 0
+              ? "<p class='stats-empty'>Aún no has acumulado errores.</p>"
+              : `
+                <ol class="stats-question-list">
+                  ${worstQs.map(q => {
+                    const timesWrong = q.timesWrong || 0;
+                    const timesAnswered = q.timesAnswered || 0;
+                    const rate = timesAnswered > 0
+                      ? Math.round((timesWrong / timesAnswered) * 100)
+                      : 0;
+                    const def = BANKS[q.bankId];
+                    const bname = def ? def.name : q.bankId;
+                    return `
+                      <li>
+                        <div class="stats-q-text">${q.text}</div>
+                        <div class="stats-q-meta">${bname} · Fallos: ${timesWrong} de ${timesAnswered} (${rate}%)</div>
+                      </li>
+                    `;
+                  }).join("")}
+                </ol>
+              `
+          }
+        </div>
+      `;
+
+      quizCard.innerHTML = `
+        <div class="stats-wrapper">
+          <div class="stats-header">
+            <div>
+              <div class="stats-title">Estadísticas personales</div>
+              <div class="stats-subtitle">${currentUser.email}</div>
+            </div>
+            <button id="backToTestBtn" class="btn secondary small">⬅ Volver al test</button>
+          </div>
+          ${calendarHtml}
+          ${banksHtml}
+          ${worstHtml}
+        </div>
+      `;
+
+      document.getElementById("backToTestBtn").addEventListener("click", () => {
+        showingStats = false;
+        renderQuestion();
+      });
+
+    } catch (e) {
+      quizCard.innerHTML = "<p style='color:var(--error);'>No se pudieron cargar las estadísticas.</p>";
+    }
+  }
+
+  if (statsBtn) {
+    statsBtn.addEventListener("click", () => {
+      if (showingStats) {
+        showingStats = false;
+        renderQuestion();
+      } else {
+        showStatsView();
+      }
+    });
+  }
+
+  (async function init() {
+    loadFavoritesFromStorage();
+    updateUIForAuth();
+    await loadCustomBanks();
+    cargarBanco("ce");
+  })();
+  </script>
+</body>
+</html> 
